@@ -45,7 +45,11 @@
       --glow-a: rgba(94, 205, 245, 0.10);
       --glow-b: rgba(232, 191, 94, 0.07);
       --header-bg: rgba(10, 15, 21, 0.82);
-      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      --shadow-hover: 0 20px 44px -20px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --shadow-header: 0 14px 34px -26px rgba(0, 0, 0, 0.85);
+      --shadow-btn: 0 10px 26px -14px rgba(94, 205, 245, 0.55);
+      --link-underline: rgba(94, 205, 245, 0.38);
       --code-bg: #0c141d;
       --code-border: #1c2a38;
       --code-text: #d5e2ef;
@@ -59,6 +63,9 @@
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
       --maxw: 1140px;
       --radius: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --radius-xs: 7px;
     }
 
     [data-theme="light"] {
@@ -86,7 +93,11 @@
       --glow-a: rgba(10, 114, 150, 0.10);
       --glow-b: rgba(196, 140, 0, 0.08);
       --header-bg: rgba(246, 248, 251, 0.85);
-      --shadow: 0 16px 36px rgba(13, 30, 48, 0.10);
+      --shadow-card: 0 1px 2px rgba(13, 30, 48, 0.04), 0 10px 28px -20px rgba(13, 30, 48, 0.18);
+      --shadow-hover: 0 22px 48px -24px rgba(13, 30, 48, 0.24), 0 2px 8px rgba(13, 30, 48, 0.06);
+      --shadow-header: 0 12px 30px -26px rgba(13, 30, 48, 0.4);
+      --shadow-btn: 0 12px 26px -16px rgba(10, 114, 150, 0.6);
+      --link-underline: rgba(10, 114, 150, 0.32);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -104,18 +115,20 @@
       font-size: 16px;
       line-height: 1.75;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
       text-rendering: optimizeLegibility;
     }
 
     h1, h2, h3, h4 {
       color: var(--heading);
-      line-height: 1.25;
+      line-height: 1.22;
       letter-spacing: -0.012em;
       margin: 0;
       font-weight: 700;
+      text-wrap: balance;
     }
 
-    p { margin: 0; }
+    p { margin: 0; text-wrap: pretty; }
     ul { margin: 0; padding: 0; }
     svg { display: block; }
     img { max-width: 100%; height: auto; }
@@ -127,10 +140,18 @@
     }
     a:hover { color: var(--accent-strong); }
 
+    p a, .table-note a, .example a {
+      text-decoration: underline;
+      text-decoration-color: var(--link-underline);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+    p a:hover, .table-note a:hover, .example a:hover { text-decoration-color: currentColor; }
+
     :focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 3px;
-      border-radius: 4px;
     }
 
     ::selection {
@@ -177,7 +198,10 @@
       -webkit-backdrop-filter: blur(14px);
       transition: border-color 0.25s ease, background 0.25s ease;
     }
-    .site-header.is-scrolled { border-bottom-color: var(--border); }
+    .site-header.is-scrolled {
+      border-bottom-color: var(--border);
+      box-shadow: var(--shadow-header);
+    }
 
     .nav {
       display: flex;
@@ -190,7 +214,7 @@
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       color: var(--heading);
       font-size: 1.0625rem;
       font-weight: 700;
@@ -198,7 +222,15 @@
       flex-shrink: 0;
     }
     .brand:hover { color: var(--heading); }
-    .brand-mark { font-size: 1.5rem; line-height: 1; }
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+    .brand-mark svg { width: 100%; height: 100%; }
 
     .nav-links {
       display: none;
@@ -218,7 +250,12 @@
       transition: color 0.18s ease, background 0.18s ease;
     }
     .nav-link:hover { color: var(--heading); background: var(--accent-soft); }
-    .nav-link[aria-current="true"] { color: var(--accent); background: var(--accent-soft); }
+    .nav-link[aria-current="true"] {
+      color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent-line);
+    }
+    .nav-link:active { color: var(--heading); }
     .nav-link svg { width: 15px; height: 15px; }
 
     .nav-actions { display: flex; align-items: center; gap: 8px; }
@@ -226,18 +263,20 @@
     .icon-btn {
       display: grid;
       place-items: center;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       padding: 0;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: var(--card);
       color: var(--muted);
       cursor: pointer;
-      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      box-shadow: var(--shadow-card);
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
     }
     .icon-btn:hover { color: var(--accent); border-color: var(--accent-line); }
-    .icon-btn svg { width: 17px; height: 17px; }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn svg { width: 18px; height: 18px; }
 
     .icon-sun { display: none; }
     .icon-moon { display: block; }
@@ -254,8 +293,14 @@
     .mobile-menu {
       border-top: 1px solid var(--border);
       background: var(--surface);
+      box-shadow: var(--shadow-header);
     }
     .mobile-menu[hidden] { display: none; }
+    .mobile-menu:not([hidden]) { animation: menu-in 0.18s ease both; }
+    @keyframes menu-in {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: none; }
+    }
     .mobile-menu ul {
       list-style: none;
       padding: 12px clamp(20px, 4vw, 32px) 20px;
@@ -264,8 +309,8 @@
     }
     .mobile-menu a {
       display: block;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
       color: var(--muted);
       font-size: 0.9375rem;
       font-weight: 500;
@@ -291,14 +336,18 @@
     .hero .container { position: relative; z-index: 1; }
 
     .hero-mark {
-      font-size: clamp(3.25rem, 8vw, 5rem);
-      line-height: 1;
+      display: flex;
+      justify-content: center;
       margin-bottom: clamp(20px, 3vw, 28px);
+      color: var(--accent);
+      filter: drop-shadow(0 10px 30px var(--accent-line));
     }
+    .hero-mark svg { width: clamp(3rem, 7vw, 4.25rem); height: auto; }
 
     .hero h1 {
       font-size: clamp(2.75rem, 8vw, 4.25rem);
       font-weight: 800;
+      line-height: 1.08;
       letter-spacing: -0.03em;
       margin-bottom: 18px;
     }
@@ -337,8 +386,9 @@
     .stat {
       background: linear-gradient(160deg, var(--card), var(--card-2));
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-md);
       padding: 22px 14px 20px;
+      box-shadow: var(--shadow-card);
     }
     .stat-value {
       font-size: clamp(1.75rem, 4vw, 2.25rem);
@@ -374,25 +424,29 @@
       justify-content: center;
       gap: 8px;
       padding: 12px 28px;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       border: 1px solid transparent;
       font-size: 0.9375rem;
       font-weight: 600;
       line-height: 1.4;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn:active { transform: translateY(0) scale(0.985); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow-btn); }
     .btn-primary:hover {
       background: var(--accent-strong);
       color: var(--accent-ink);
       transform: translateY(-1px);
+      box-shadow: var(--shadow-hover);
     }
+    .btn-primary:active { box-shadow: none; }
     .btn-ghost {
       border-color: var(--border-strong);
       color: var(--text);
       background: transparent;
     }
     .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-ghost:active { background: var(--accent-soft); }
 
     .cmdbar {
       display: inline-flex;
@@ -403,10 +457,13 @@
       padding: 7px 8px 7px 16px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       font-family: var(--font-mono);
       font-size: 0.8125rem;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.18s ease;
     }
+    .cmdbar:focus-within { border-color: var(--accent-line); }
     .cmdbar .prompt { color: var(--muted); user-select: none; }
     .cmdbar code {
       color: var(--accent);
@@ -446,8 +503,9 @@
     }
     .section-head h2 {
       font-size: clamp(1.75rem, 3.8vw, 2.5rem);
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
+      line-height: 1.2;
+      letter-spacing: -0.022em;
+      margin-bottom: 14px;
     }
     .section-head p {
       color: var(--muted);
@@ -477,9 +535,11 @@
       border-radius: var(--radius);
       padding: clamp(22px, 3vw, 30px);
       min-width: 0;
+      box-shadow: var(--shadow-card);
     }
     .card h3 {
       font-size: 1.0625rem;
+      line-height: 1.4;
       margin-bottom: 10px;
       letter-spacing: -0.012em;
     }
@@ -494,7 +554,7 @@
     .feature-card:hover {
       transform: translateY(-3px);
       border-color: var(--accent-line);
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-hover);
     }
     .feature-card p { color: var(--muted); font-size: 0.9375rem; line-height: 1.75; }
     .feature-card p.note { color: var(--muted); font-size: 0.8125rem; margin-top: auto; opacity: 0.9; }
@@ -505,12 +565,12 @@
       width: 44px;
       height: 44px;
       margin-bottom: 16px;
-      border-radius: 12px;
-      background: var(--accent-soft);
+      border-radius: var(--radius-md);
+      background: linear-gradient(150deg, var(--accent-soft), transparent 85%);
       border: 1px solid var(--border);
-      font-size: 1.375rem;
-      line-height: 1;
+      color: var(--accent);
     }
+    .feature-icon svg { width: 21px; height: 21px; }
 
     .card--accent { border-color: var(--accent-line); }
 
@@ -561,9 +621,21 @@
       min-width: 0;
       background: var(--code-bg);
       border: 1px solid var(--code-border);
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       margin-block: 16px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.18s ease;
     }
+    .code::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      border-radius: inherit;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07) 22%, rgba(255, 255, 255, 0.07) 78%, transparent);
+      pointer-events: none;
+    }
+    .code:focus-within { border-color: var(--border-strong); }
     .code pre {
       margin: 0;
       padding: 18px 56px 18px 20px;
@@ -606,13 +678,21 @@
       height: 32px;
       padding: 0;
       border: 1px solid var(--code-border);
-      border-radius: 8px;
+      border-radius: var(--radius-xs);
       background: rgba(255, 255, 255, 0.04);
       color: var(--code-muted);
       cursor: pointer;
-      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .copy::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: inherit;
     }
     .copy:hover { color: var(--code-strong); background: rgba(255, 255, 255, 0.10); }
+    .copy:active { transform: scale(0.92); }
+    .copy:focus-visible { outline-offset: 4px; }
     .copy svg { width: 15px; height: 15px; }
     .copy .i-check { display: none; }
     .copy.copied { color: #59d99b; border-color: rgba(89, 217, 155, 0.45); }
@@ -620,7 +700,7 @@
     .copy.copied .i-check { display: block; }
 
     .copy--plain {
-      position: static;
+      position: relative;
       width: 34px;
       height: 34px;
       flex-shrink: 0;
@@ -628,6 +708,7 @@
       background: transparent;
       color: var(--muted);
     }
+    .copy--plain::after { inset: -5px; }
     .copy--plain:hover { color: var(--accent); background: var(--accent-soft); }
     .copy--plain.copied { color: var(--green); border-color: transparent; }
 
@@ -652,6 +733,8 @@
       color: var(--accent);
       font-size: 0.8125rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      box-shadow: var(--shadow-card);
     }
     .step-head h3 { font-size: 1rem; }
     .step > p { margin-top: 12px; color: var(--muted); font-size: 0.875rem; }
@@ -668,8 +751,9 @@
       width: 100%;
       background: var(--card);
       border: 1px solid var(--border-strong);
-      border-radius: 14px;
+      border-radius: var(--radius-md);
       padding: clamp(18px, 3vw, 26px) clamp(16px, 3vw, 28px);
+      box-shadow: var(--shadow-card);
     }
     .wing-name {
       margin-bottom: 16px;
@@ -686,12 +770,12 @@
       gap: 10px 14px;
     }
     .wing-arrow {
-      margin-block: 4px;
+      display: flex;
+      justify-content: center;
+      margin-block: 6px;
       color: var(--muted);
-      font-size: 0.75rem;
-      line-height: 1.8;
-      text-align: center;
     }
+    .wing-arrow svg { width: 16px; height: 16px; }
     .node {
       display: inline-flex;
       align-items: center;
@@ -699,12 +783,13 @@
       min-width: 92px;
       padding: 9px 16px;
       border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      background: var(--card-2);
+      border-radius: var(--radius-sm);
+      background: linear-gradient(170deg, var(--card-2), var(--card));
       color: var(--heading);
       font-size: 0.8125rem;
       font-weight: 600;
       white-space: nowrap;
+      box-shadow: var(--shadow-card);
     }
     .node-closet { color: var(--green); }
     .node-drawer { color: var(--gold); }
@@ -722,7 +807,8 @@
       height: 1px;
       background: var(--border-strong);
     }
-    .edge-arrow { color: var(--accent); font-size: 0.75rem; letter-spacing: -1px; }
+    .edge-arrow { color: var(--accent); }
+    .edge-arrow svg { width: 31px; height: 14px; }
     .tunnel {
       display: flex;
       flex-direction: column;
@@ -735,10 +821,14 @@
       background: var(--border-strong);
     }
     .tunnel span {
-      padding: 2px 10px;
+      padding: 2px 11px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--red-soft);
       color: var(--red);
       font-size: 0.75rem;
       font-weight: 600;
+      line-height: 1.8;
     }
 
     .palace-grid {
@@ -750,11 +840,12 @@
     .palace-item {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       padding: 18px 20px;
-      transition: border-color 0.2s ease;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .palace-item:hover { border-color: var(--border-strong); }
+    .palace-item:hover { border-color: var(--border-strong); transform: translateY(-2px); }
     .palace-item-head {
       display: flex;
       align-items: center;
@@ -778,10 +869,12 @@
     .hall {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       padding: 14px 12px;
       text-align: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
+    .hall:hover { border-color: var(--border-strong); background: var(--card); }
     .hall-name {
       font-family: var(--font-mono);
       font-size: 0.8125rem;
@@ -795,6 +888,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: clamp(22px, 3vw, 30px);
+      box-shadow: var(--shadow-card);
     }
     .sub-block h3 { font-size: 1.0625rem; margin-bottom: 14px; }
     .sub-block p { color: var(--muted); font-size: 0.875rem; }
@@ -803,10 +897,13 @@
     .stack-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius-md);
       padding: 22px 18px;
       text-align: center;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
+    .stack-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
     .stack-level {
       font-size: 1.625rem;
       font-weight: 800;
@@ -846,8 +943,8 @@
       padding: 14px 16px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-left: 2px solid var(--accent);
-      border-radius: 10px;
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
     }
     .example p:first-child { color: var(--muted); }
     .example p:last-child { margin-top: 6px; color: var(--accent); }
@@ -880,9 +977,11 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
+      box-shadow: var(--shadow-card);
     }
     .table-card--accent { border-color: var(--accent-line); }
     .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-scroll:focus-visible { outline-offset: -3px; }
     table {
       width: 100%;
       min-width: 600px;
@@ -893,14 +992,17 @@
     caption {
       caption-side: top;
       text-align: left;
-      padding: 20px 20px 0;
+      padding: 20px 20px 14px;
       color: var(--heading);
       font-size: 1rem;
       font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
     }
     thead th {
       padding: 12px 20px;
       border-bottom: 1px solid var(--border-strong);
+      background: var(--card-2);
       color: var(--muted);
       font-size: 0.75rem;
       font-weight: 600;
@@ -928,8 +1030,8 @@
     tr.is-highlight th, tr.is-highlight td { border-bottom-color: var(--accent-line); }
     tr.is-highlight th { color: var(--accent); }
     td.num { color: var(--heading); font-weight: 600; font-variant-numeric: tabular-nums; }
-    td.big { color: var(--accent); font-size: 1.0625rem; font-weight: 700; }
-    td.env { font-family: var(--font-mono); font-size: 0.75rem; }
+    td.big { color: var(--accent); font-size: 1.0625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    td.env { font-family: var(--font-mono); font-size: 0.75rem; overflow-wrap: anywhere; }
     .table-note {
       padding: 14px 20px 20px;
       color: var(--muted);
@@ -1012,6 +1114,7 @@
     .site-footer {
       border-top: 1px solid var(--border);
       padding-block: 44px;
+      padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px));
       color: var(--muted);
       font-size: 0.875rem;
     }
@@ -1030,7 +1133,7 @@
       font-weight: 700;
       letter-spacing: -0.015em;
     }
-    .footer-brand .brand-mark { font-size: 1.25rem; }
+    .footer-brand .brand-mark { width: 21px; height: 21px; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
     .footer-links a { color: var(--muted); }
     .footer-links a:hover { color: var(--accent); }
@@ -1063,6 +1166,12 @@
       border: 0;
     }
 
+    @media (hover: none) {
+      .feature-card:hover, .palace-item:hover, .stack-card:hover { transform: none; }
+      .feature-card:hover { border-color: var(--border); box-shadow: var(--shadow-card); }
+      .palace-item:hover, .stack-card:hover { border-color: var(--border); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after {
@@ -1070,7 +1179,7 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
-      .feature-card:hover, .btn-primary:hover { transform: none; }
+      .feature-card:hover, .btn-primary:hover, .palace-item:hover, .stack-card:hover { transform: none; }
     }
   </style>
 </head>
@@ -1082,7 +1191,7 @@
     <div class="container">
       <nav class="nav" aria-label="主导航">
         <a href="#hero" class="brand">
-          <span class="brand-mark" aria-hidden="true">🏛️</span> MemPalace
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 9.25 12 3.5l9.25 5.75"/><path d="M5.5 9.5V18M12 9.5V18M18.5 9.5V18"/><path d="M3.5 18h17M2.75 20.5h18.5"/></svg></span> MemPalace
         </a>
 
         <div class="nav-links">
@@ -1130,7 +1239,9 @@
     <!-- Hero -->
     <section id="hero" class="hero">
       <div class="container">
-        <div class="hero-mark" aria-hidden="true">🏛️</div>
+        <div class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 9.25 12 3.5l9.25 5.75"/><path d="M5.5 9.5V18M12 9.5V18M18.5 9.5V18"/><path d="M3.5 18h17M2.75 20.5h18.5"/></svg>
+        </div>
         <h1>MemPalace</h1>
         <p class="hero-tagline">本地优先的 AI 记忆。逐字存储，可插拔存储后端，LongMemEval 原始模式 R@5 96.6%——零 API 调用。</p>
         <p class="hero-lead">你与 AI 的每一次对话——每一个决策、每一次调试、每一次架构讨论——都在会话结束时消失。MemPalace 逐字保存全部内容，再用语义搜索把它找回来。不摘要，不提取，不改写。</p>
@@ -1179,42 +1290,42 @@
 
         <div class="grid grid-3">
           <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">💾</div>
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3V6"/><path d="M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3"/></svg></div>
             <h3>逐字存储</h3>
             <p>对话历史按<strong class="hl">原文</strong>保存，不摘要、不提取、不改写。96.6% 的 LongMemEval 成绩正是来自这种原始模式。</p>
             <p class="note">原始内容存放在抽屉里，语义搜索负责取回。</p>
           </article>
 
           <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">🔌</div>
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5"/><path d="M6.5 8h11v2.5a5.5 5.5 0 0 1-11 0V8Z"/><path d="M12 16v5"/></svg></div>
             <h3>可插拔存储后端</h3>
             <p>默认使用 ChromaDB，无需配置。也可以切换到 <strong class="hl">sqlite_exact</strong>、<strong class="hl">rust_exact</strong>、Milvus、Qdrant 或 pgvector。</p>
             <p class="note">通过 <code>--backend</code>、环境变量或配置文件选择。</p>
           </article>
 
           <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">🏛️</div>
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 9.25 12 3.5l9.25 5.75"/><path d="M5.5 9.5V18M12 9.5V18M18.5 9.5V18"/><path d="M3.5 18h17M2.75 20.5h18.5"/></svg></div>
             <h3>宫殿结构</h3>
             <p>人与项目成为<strong class="hl">翼</strong>，主题成为<strong class="hl">房间</strong>，原始内容放在<strong class="hl">抽屉</strong>里。</p>
             <p class="note">搜索可以限定范围，而不是在扁平语料上盲查。</p>
           </article>
 
           <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">🔒</div>
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2"/></svg></div>
             <h3>本地优先</h3>
             <p>一切在你的机器上运行：索引、切分和嵌入都在本地完成，<strong class="hl">没有云、没有遥测、没有外部 API</strong>。</p>
             <p class="note">除非你主动开启，否则内容不会离开本机。</p>
           </article>
 
           <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">🔤</div>
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4 7.5 20M16.5 4l-2 16M4.5 9h15M3.5 15h15"/></svg></div>
             <h3>AAAK 索引层</h3>
             <p>内容保持逐字，<strong class="hl">索引</strong>使用 AAAK 这种紧凑的符号方言。模型可以一次扫描成千上万条指针，只打开需要的那一个抽屉。</p>
             <p class="note">压缩只作用于指针层，内容层保持完整保真。</p>
           </article>
 
           <article class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">⚡</div>
+            <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.5 13.5h6L10 21.5l8.5-11h-6l.5-8Z"/></svg></div>
             <h3>原生向量检索</h3>
             <p><strong class="hl">rust_exact</strong> 与独立的 <strong class="hl">mempalace-native</strong> 使用 Rust 引擎扫描同一个 sqlite_exact 数据库。</p>
             <p class="note">无需数据迁移；复杂过滤时自动回退到 Python 后端。</p>
@@ -1447,10 +1558,10 @@ claude mcp add mempalace -- python -m mempalace.mcp_server</code></pre>
               <span class="hall-edge">厅</span>
               <span class="node">房间 B</span>
             </div>
-            <div class="wing-arrow" aria-hidden="true">▼</div>
+            <div class="wing-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
             <div class="wing-row">
               <span class="node node-closet">壁橱</span>
-              <span class="edge-arrow" aria-hidden="true">──▶</span>
+              <span class="edge-arrow" aria-hidden="true"><svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h28"/><path d="m25 3 5 5-5 5"/></svg></span>
               <span class="node node-drawer">抽屉</span>
             </div>
           </div>
@@ -1464,10 +1575,10 @@ claude mcp add mempalace -- python -m mempalace.mcp_server</code></pre>
               <span class="hall-edge">厅</span>
               <span class="node">房间 C</span>
             </div>
-            <div class="wing-arrow" aria-hidden="true">▼</div>
+            <div class="wing-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
             <div class="wing-row">
               <span class="node node-closet">壁橱</span>
-              <span class="edge-arrow" aria-hidden="true">──▶</span>
+              <span class="edge-arrow" aria-hidden="true"><svg viewBox="0 0 36 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h28"/><path d="m25 3 5 5-5 5"/></svg></span>
               <span class="node node-drawer">抽屉</span>
             </div>
           </div>
@@ -2004,7 +2115,7 @@ mempalace_diary_read(<span class="tok-g">"reviewer"</span>, last_n=10)</code></p
     <div class="container">
       <div class="footer-inner">
         <div class="footer-brand">
-          <span class="brand-mark" aria-hidden="true">🏛️</span> MemPalace
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.75 9.25 12 3.5l9.25 5.75"/><path d="M5.5 9.5V18M12 9.5V18M18.5 9.5V18"/><path d="M3.5 18h17M2.75 20.5h18.5"/></svg></span> MemPalace
         </div>
         <nav class="footer-links" aria-label="页脚链接">
           <a href="https://github.com/MemPalace/mempalace" target="_blank" rel="noopener noreferrer">GitHub</a>
